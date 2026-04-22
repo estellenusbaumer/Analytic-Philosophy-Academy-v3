@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytic Philosopher Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0a0a0a;--bg2:#111111;--bg3:#161616;--gold:#c9a832;--gold2:#e8c84a;--gold-border:rgba(201,168,50,0.2);--gold-border2:rgba(201,168,50,0.35);--ink:#f0ead8;--ink2:#b8aa88;--ink3:#7a6e52;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);}
+html,body{background:var(--bg);color:var(--ink);font-family:'Crimson Pro',serif;min-height:100vh;font-size:15px;line-height:1.6;}
+.screen{display:none;}.screen.active{display:flex;}
+#s-apikey{min-height:100vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,50,0.05) 0%,transparent 60%);}
+.apikey-seal{width:72px;height:72px;border:1px solid var(--gold-border2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:28px;color:var(--gold);margin:0 auto 1.5rem;}
+.apikey-title{font-family:'Cinzel',serif;font-size:28px;color:var(--ink);margin-bottom:0.5rem;}
+.apikey-sub{font-size:15px;color:var(--ink3);font-style:italic;margin-bottom:2rem;max-width:440px;}
+.apikey-input{width:100%;max-width:440px;background:var(--bg2);border:1px solid var(--gold-border2);padding:14px 16px;font-family:'Crimson Pro',serif;font-size:14px;color:var(--ink);outline:none;margin-bottom:0.75rem;display:block;}
+.apikey-input:focus{border-color:var(--gold);}
+.apikey-input::placeholder{color:var(--ink3);}
+.apikey-note{font-size:12px;color:var(--ink3);max-width:440px;line-height:1.6;margin-bottom:1.5rem;}
+.apikey-note a{color:var(--gold);text-decoration:none;}
+.apikey-error{font-size:12px;color:#c0392b;margin-top:0.5rem;display:none;}
+.btn-enter{font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.18em;color:var(--bg);background:var(--gold);border:none;padding:14px 40px;cursor:pointer;transition:background 0.2s,transform 0.1s;display:block;margin:0 auto;}
+.btn-enter:hover{background:var(--gold2);}
+.btn-enter:active{transform:scale(0.98);}
+#s-title{min-height:100vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:3rem;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,50,0.06) 0%,transparent 60%);}
+.title-corner{position:fixed;width:80px;height:80px;border-color:var(--gold-border);border-style:solid;}
+.title-corner.tl{top:24px;left:24px;border-width:1px 0 0 1px;}
+.title-corner.br{bottom:24px;right:24px;border-width:0 1px 1px 0;}
+.title-seal{width:96px;height:96px;border:1px solid var(--gold-border2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:36px;color:var(--gold);margin:0 auto 2rem;position:relative;}
+.title-seal::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--gold-border);}
+.title-eyebrow{font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.25em;color:var(--ink3);margin-bottom:0.75rem;}
+.title-h1{font-family:'Cinzel',serif;font-size:52px;font-weight:500;color:var(--ink);line-height:1.15;margin-bottom:0.5rem;}
+.title-h1 span{color:var(--gold);}
+.title-tagline{font-size:17px;color:var(--ink2);font-style:italic;margin-bottom:3rem;}
+.title-lore{max-width:480px;font-size:14px;color:var(--ink3);font-style:italic;line-height:1.8;margin:0 auto 3.5rem;padding:1.25rem 1.5rem;border-top:1px solid var(--gold-border);border-bottom:1px solid var(--gold-border);}
+.title-lore cite{display:block;margin-top:0.5rem;font-size:12px;color:var(--ink3);font-style:normal;letter-spacing:0.05em;}
+.title-version{position:fixed;bottom:24px;font-size:10px;color:var(--ink3);letter-spacing:0.15em;}
+#s-main{min-height:100vh;flex-direction:column;}
+.topbar{background:var(--bg);border-bottom:1px solid var(--gold-border);padding:0 2.5rem;height:56px;display:flex;align-items:center;gap:2rem;position:sticky;top:0;z-index:100;}
+.topbar-brand{display:flex;align-items:center;gap:12px;margin-right:auto;}
+.topbar-seal-sm{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);border:1px solid var(--gold-border2);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.topbar-name{font-family:'Cinzel',serif;font-size:12px;color:var(--ink2);letter-spacing:0.08em;}
+.topbar-nav{display:flex;}
+.nav-link{font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.12em;color:var(--ink3);background:none;border:none;cursor:pointer;padding:0 1.25rem;height:56px;border-bottom:2px solid transparent;transition:color 0.15s,border-color 0.15s;}
+.nav-link:hover{color:var(--ink2);}
+.nav-link.active{color:var(--gold);border-bottom-color:var(--gold);}
+.topbar-xp{display:flex;align-items:center;gap:16px;}
+.xp-block{text-align:right;}
+.xp-val{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);}
+.xp-rank{font-size:11px;color:var(--ink3);font-style:italic;}
+.xp-mini-bar{width:120px;height:2px;background:rgba(201,168,50,0.12);border-radius:99px;overflow:hidden;}
+.xp-mini-fill{height:100%;background:var(--gold);border-radius:99px;width:0%;transition:width 0.8s;}
+.content{flex:1;padding:2.5rem;max-width:1100px;margin:0 auto;width:100%;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadein 0.25s ease both;}
+@keyframes fadein{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+.char-grid{display:grid;grid-template-columns:320px 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.char-banner{background:var(--bg2);border:1px solid var(--gold-border);padding:1.75rem;}
+.char-seal-row{display:flex;align-items:center;gap:1.25rem;margin-bottom:1.5rem;}
+.char-seal{width:64px;height:64px;border:1px solid var(--gold-border2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:24px;color:var(--gold);flex-shrink:0;position:relative;}
+.char-seal::before{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--gold-border);}
+.char-title{font-family:'Cinzel',serif;font-size:17px;color:var(--ink);}
+.char-rank-txt{font-size:13px;color:var(--ink3);font-style:italic;}
+.xp-label-row{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:5px;font-family:'Cinzel',serif;}
+.xp-bar-track{height:4px;background:rgba(201,168,50,0.1);border-radius:99px;overflow:hidden;}
+.xp-bar-fill{height:100%;background:var(--gold);border-radius:99px;width:0%;transition:width 0.8s;}
+.stats-right{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;align-content:start;}
+.stat-card{background:var(--bg2);border:1px solid var(--border2);padding:1.25rem 1.5rem;}
+.stat-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.14em;color:var(--ink3);margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:300;color:var(--ink);line-height:1;}
+.stat-sub{font-size:11px;color:var(--ink3);font-style:italic;margin-top:4px;}
+.skills-panel{background:var(--bg2);border:1px solid var(--gold-border);padding:1.75rem;grid-column:1/-1;}
+.section-head{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.18em;color:var(--ink3);margin-bottom:1.25rem;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 2.5rem;}
+.skill-row{display:flex;align-items:center;gap:12px;}
+.skill-name{font-size:13px;color:var(--ink2);width:160px;flex-shrink:0;}
+.skill-track{flex:1;height:3px;background:rgba(255,255,255,0.05);border-radius:99px;overflow:hidden;}
+.skill-fill{height:100%;border-radius:99px;background:var(--gold);width:5%;}
+.skill-rank-lbl{font-family:'Cinzel',serif;font-size:10px;color:var(--ink3);width:16px;text-align:right;flex-shrink:0;}
+.missions-layout{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;min-height:500px;}
+.mission-item{border:1px solid var(--border);padding:1rem 1.25rem;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s,background 0.15s;background:var(--bg2);}
+.mission-item:hover:not(.locked){border-color:var(--gold-border2);background:var(--bg3);}
+.mission-item.selected{border-color:var(--gold);background:var(--bg3);}
+.mission-item.locked{opacity:0.4;cursor:default;}
+.mission-item-tag{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.12em;color:var(--gold);margin-bottom:4px;display:flex;justify-content:space-between;}
+.mission-item-title{font-size:14px;color:var(--ink);}
+.mission-item-status{font-size:10px;color:var(--ink3);font-style:italic;margin-top:4px;}
+.mission-item.done .mission-item-status{color:var(--gold);opacity:0.7;}
+.mission-detail-panel{background:var(--bg2);border:1px solid var(--gold-border);padding:2rem;}
+.md-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:300px;font-size:14px;color:var(--ink3);font-style:italic;text-align:center;}
+.md-tag{font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.14em;color:var(--gold);margin-bottom:8px;}
+.md-title{font-family:'Cinzel',serif;font-size:24px;color:var(--ink);margin-bottom:4px;line-height:1.3;}
+.md-sub{font-size:13px;color:var(--ink3);font-style:italic;margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.md-passage{background:var(--bg3);border-left:2px solid var(--gold);padding:1rem 1.25rem;margin-bottom:1.25rem;font-style:italic;font-size:15px;line-height:1.75;color:var(--ink2);}
+.md-prompt{font-size:14px;color:var(--ink2);line-height:1.6;margin-bottom:1rem;}
+.md-textarea{width:100%;min-height:140px;background:var(--bg);border:1px solid var(--border2);padding:1rem;font-family:'Crimson Pro',serif;font-size:14px;color:var(--ink);resize:vertical;outline:none;transition:border-color 0.15s;line-height:1.6;}
+.md-textarea:focus{border-color:var(--gold-border2);}
+.md-submit{font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.15em;color:var(--bg);background:var(--gold);border:none;padding:12px 28px;cursor:pointer;margin-top:0.75rem;transition:background 0.15s,transform 0.1s;}
+.md-submit:hover{background:var(--gold2);}
+.md-submit:active{transform:scale(0.98);}
+.md-submit:disabled{opacity:0.5;cursor:not-allowed;}
+.feedback-box{background:var(--bg3);border:1px solid var(--gold-border);padding:1.25rem 1.5rem;margin-top:1rem;display:none;}
+.feedback-box.show{display:block;}
+.feedback-grade{font-family:'Cinzel',serif;font-size:32px;color:var(--gold);margin-bottom:2px;}
+.feedback-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.14em;color:var(--ink3);margin-bottom:10px;}
+.feedback-text{font-size:14px;line-height:1.7;color:var(--ink2);}
+.feedback-xp{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);margin-top:10px;letter-spacing:0.06em;}
+.grimoire-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
+.grimoire-card{background:var(--bg2);border:1px solid var(--border);padding:1.5rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;}
+.grimoire-card:hover:not(.locked){border-color:var(--gold-border2);background:var(--bg3);}
+.grimoire-card.locked{opacity:0.35;cursor:default;}
+.grimoire-letter{font-family:'Cinzel',serif;font-size:32px;color:var(--gold);line-height:1;margin-bottom:8px;}
+.grimoire-name{font-family:'Cinzel',serif;font-size:15px;color:var(--ink);margin-bottom:4px;}
+.grimoire-tag{font-size:11px;color:var(--ink3);font-style:italic;margin-bottom:10px;}
+.grimoire-body{font-size:13px;color:var(--ink2);line-height:1.65;display:none;padding-top:10px;border-top:1px solid var(--border);}
+.grimoire-card.open .grimoire-body{display:block;}
+.loading-dots::after{content:'';animation:dots 1.2s steps(4,end) infinite;}
+@keyframes dots{0%{content:'';}25%{content:'.';}50%{content:'..';}75%{content:'...';}100%{content:'';}}
+</style>
+</head>
+<body>
+
+<div id="s-apikey" class="screen active">
+  <div class="apikey-seal">&#923;</div>
+  <h1 class="apikey-title">Academy Credentials</h1>
+  <p class="apikey-sub">Enter your Anthropic API key to enable live evaluation by the examination board.</p>
+  <input type="password" class="apikey-input" id="api-key-input" placeholder="sk-ant-..." autocomplete="off" />
+  <p class="apikey-note">
+    Your key is stored only in this browser session and sent directly to <strong>api.anthropic.com</strong> — nowhere else.<br><br>
+    Don't have a key? <a href="https://console.anthropic.com/" target="_blank">Get one at console.anthropic.com</a>
+  </p>
+  <button class="btn-enter" onclick="saveApiKey()">ENTER THE ACADEMY</button>
+  <p class="apikey-error" id="apikey-error">Please enter a valid Anthropic API key (starts with sk-).</p>
+</div>
+
+<div id="s-title" class="screen">
+  <div class="title-corner tl"></div>
+  <div class="title-corner br"></div>
+  <div class="title-seal">&#923;</div>
+  <p class="title-eyebrow">Analytic Philosopher Academy</p>
+  <h1 class="title-h1">The <span>Epistemic</span><br>Crisis</h1>
+  <p class="title-tagline">A training simulation for the rigorous mind</p>
+  <p class="title-lore">
+    Confusion, rhetoric, and vagueness spread unchecked. You have been chosen to restore clarity, validity, and truth-tracking reason to a world that has forgotten how to think.
+    <cite>&#8212; Academy Founding Charter, Year Zero</cite>
+  </p>
+  <button class="btn-enter" onclick="startGame()">ENTER THE ACADEMY</button>
+  <span class="title-version">v1.0 &#8212; Initiate Release</span>
+</div>
+
+<div id="s-main" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-seal-sm">&#923;</div>
+      <span class="topbar-name">ANALYTIC PHILOSOPHER ACADEMY</span>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-link active" onclick="switchTab('char',this)">SCHOLAR</button>
+      <button class="nav-link" onclick="switchTab('missions',this)">MISSIONS</button>
+      <button class="nav-link" onclick="switchTab('grimoire',this)">GRIMOIRE</button>
+    </div>
+    <div class="topbar-xp">
+      <div class="xp-block">
+        <div class="xp-val" id="xp-display">0 XP</div>
+        <div class="xp-rank" id="rank-display">Initiate &middot; Level 1</div>
+      </div>
+      <div><div class="xp-mini-bar"><div class="xp-mini-fill" id="xp-mini-fill"></div></div></div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="tab-char" class="tab-panel active">
+      <div class="char-grid">
+        <div class="char-banner">
+          <div class="char-seal-row">
+            <div class="char-seal" id="char-seal-lv">1</div>
+            <div>
+              <div class="char-title">The Novice Scholar</div>
+              <div class="char-rank-txt" id="char-rank-sub">Initiate &#8212; Epistemic Crisis Response</div>
+            </div>
+          </div>
+          <div class="xp-label-row">
+            <span id="xp-progress-label">0 / 100 XP</span>
+            <span id="xp-next-label">Next: Junior Analyst</span>
+          </div>
+          <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar-fill"></div></div>
+        </div>
+        <div class="stats-right">
+          <div class="stat-card"><div class="stat-label">Missions</div><div class="stat-val" id="s-missions">0</div><div class="stat-sub">completed</div></div>
+          <div class="stat-card"><div class="stat-label">Fallacies</div><div class="stat-val" id="s-fallacies">0</div><div class="stat-sub">identified</div></div>
+          <div class="stat-card"><div class="stat-label">Perfect Clears</div><div class="stat-val" id="s-perfect">0</div><div class="stat-sub">A grades</div></div>
+          <div class="stat-card"><div class="stat-label">Arguments</div><div class="stat-val" id="s-args">0</div><div class="stat-sub">analysed</div></div>
+        </div>
+        <div class="skills-panel">
+          <p class="section-head">Core Skills</p>
+          <div class="skills-grid">
+            <div class="skill-row"><span class="skill-name">Formal logic</span><div class="skill-track"><div class="skill-fill" id="sk-logic"></div></div><span class="skill-rank-lbl" id="sk-logic-r">F</span></div>
+            <div class="skill-row"><span class="skill-name">Argument analysis</span><div class="skill-track"><div class="skill-fill" id="sk-arg"></div></div><span class="skill-rank-lbl" id="sk-arg-r">F</span></div>
+            <div class="skill-row"><span class="skill-name">Conceptual clarity</span><div class="skill-track"><div class="skill-fill" id="sk-concept"></div></div><span class="skill-rank-lbl" id="sk-concept-r">F</span></div>
+            <div class="skill-row"><span class="skill-name">Counterexample craft</span><div class="skill-track"><div class="skill-fill" id="sk-counter"></div></div><span class="skill-rank-lbl" id="sk-counter-r">F</span></div>
+            <div class="skill-row"><span class="skill-name">Philosophical writing</span><div class="skill-track"><div class="skill-fill" id="sk-write"></div></div><span class="skill-rank-lbl" id="sk-write-r">F</span></div>
+            <div class="skill-row"><span class="skill-name">Dialectical combat</span><div class="skill-track"><div class="skill-fill" id="sk-dial"></div></div><span class="skill-rank-lbl" id="sk-dial-r">F</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-missions" class="tab-panel">
+      <div class="missions-layout">
+        <div id="missions-list"></div>
+        <div class="mission-detail-panel">
+          <div class="md-empty" id="md-empty">Select a mission from the left to begin your assignment.</div>
+          <div id="md-content" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-grimoire" class="tab-panel">
+      <p class="section-head" style="margin-bottom:1.25rem;">The Grimoire &#8212; Analytic Philosophy Compendium</p>
+      <div class="grimoire-grid" id="grimoire-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var API_KEY='';
+function saveApiKey(){var v=document.getElementById('api-key-input').value.trim();if(!v.startsWith('sk-')){document.getElementById('apikey-error').style.display='block';return;}API_KEY=v;sessionStorage.setItem('apa_key',v);document.getElementById('s-apikey').classList.remove('active');document.getElementById('s-title').classList.add('active');}
+document.getElementById('api-key-input').addEventListener('keydown',function(e){if(e.key==='Enter')saveApiKey();});
+var sk=sessionStorage.getItem('apa_key');if(sk){API_KEY=sk;document.getElementById('s-apikey').classList.remove('active');document.getElementById('s-title').classList.add('active');}
+
+var MISSIONS=[
+  {id:'m0',tag:'Mission 0 \u2014 Orientation',title:"The Philosopher's Oath",sub:'Assessment \u00b7 20 XP',xp:20,skillTargets:['arg','concept'],
+   systemPrompt:'You are a rigorous graduate philosophy supervisor running an intake assessment. The student answered three questions: (1) what is an argument? (2) give a valid but unsound argument. (3) what is the hardest problem in ethics and why? Evaluate: understanding of argument structure, ability to distinguish validity from soundness, philosophical ambition and clarity. Be honest, specific, not effusive. Point to the strongest and weakest moment. End with a one-sentence directive for their first real mission. Under 200 words. First line: grade (A/B/C/D) only. Then a blank line. Then feedback.',
+   render:function(){return'<p class="md-prompt">Before the Academy deploys you, answer three intake questions honestly.</p><p class="md-prompt"><strong>Q1.</strong> In one sentence: what is an argument?</p><p class="md-prompt"><strong>Q2.</strong> Give an example of a valid but unsound argument.</p><p class="md-prompt"><strong>Q3.</strong> What, in your view, is the hardest problem in ethics \u2014 and why?</p><textarea class="md-textarea" id="mission-answer" placeholder="Write your answers here\u2026" style="min-height:200px;"></textarea><button class="md-submit" id="submit-btn" onclick="submitMission(\'m0\')">SUBMIT TO THE ACADEMY</button><div class="feedback-box" id="fb-m0"></div>';}},
+  {id:'m1',tag:'Mission I \u2014 Logic Drill',title:'The Validity Engine',sub:'Formal Logic \u00b7 30 XP',xp:30,skillTargets:['logic','arg'],
+   systemPrompt:'You are a rigorous logic coach marking a student\'s analysis of four arguments. (1) Barbara syllogism \u2014 valid and sound. (2) Affirming the consequent \u2014 invalid. (3) Disjunctive syllogism \u2014 valid if the disjunction holds, but contestable. (4) Equivocation on "nothing" \u2014 invalid. Grade A\u2013D. Credit correct identifications. Penalise missed fallacies. Under 200 words. First line: grade only. Blank line. Feedback.',
+   render:function(){return'<p class="md-prompt">Identify whether each argument is <em>valid</em>, and if valid, whether it is <em>sound</em>. One sentence per argument.</p><div class="md-passage">1. All humans are mortal. Socrates is human. Therefore Socrates is mortal.<br><br>2. If it rains, the ground is wet. The ground is wet. Therefore it rained.<br><br>3. Either God exists or meaning is impossible. Meaning is possible. Therefore God exists.<br><br>4. Nothing is better than happiness. A small pleasure is better than nothing. Therefore a small pleasure is better than happiness.</div><textarea class="md-textarea" id="mission-answer" placeholder="Argument 1: \u2026&#10;Argument 2: \u2026&#10;Argument 3: \u2026&#10;Argument 4: \u2026"></textarea><button class="md-submit" id="submit-btn" onclick="submitMission(\'m1\')">SUBMIT ANALYSIS</button><div class="feedback-box" id="fb-m1"></div>';}},
+  {id:'m2',tag:'Mission II \u2014 Text Combat',title:'The Passage of the Sophist',sub:'Argument Analysis \u00b7 35 XP',xp:35,skillTargets:['arg','counter'],
+   systemPrompt:'You are a journal referee marking a student\'s analysis of a passage arguing for drug legalisation. The passage contains: (1) a pragmatic argument from failure \u2014 potentially legitimate but requires the right criterion; (2) a liberty principle \u2014 philosophically serious but too broadly stated; (3) survivorship bias \u2014 clear informal fallacy. Grade A\u2013D. Credit nuance. Penalise vague criticism or missed fallacies. Under 200 words. First line: grade only. Blank line. Feedback.',
+   render:function(){return'<p class="md-prompt">The following passage contains at least three distinct argumentative moves. Identify each move, name any fallacy, and explain why.</p><div class="md-passage">"We should legalise all drugs, since criminalisation has clearly failed \u2014 drug use has not declined. Besides, everything people do for pleasure is ultimately their own business. And if you think about it, the most intelligent people throughout history have used mind-altering substances, which suggests that such use is compatible with \u2014 perhaps even conducive to \u2014 great achievement."</div><textarea class="md-textarea" id="mission-answer" placeholder="Move 1: \u2026&#10;Move 2: \u2026&#10;Move 3: \u2026"></textarea><button class="md-submit" id="submit-btn" onclick="submitMission(\'m2\')">SUBMIT ANALYSIS</button><div class="feedback-box" id="fb-m2"></div>';}},
+  {id:'m3',tag:'Mission III \u2014 Writing Drill',title:'The Precision Stone',sub:'Philosophical Writing \u00b7 40 XP',xp:40,skillTargets:['write','concept'],
+   systemPrompt:'You are a rigorous journal referee reviewing a short philosophical paragraph (80\u2013120 words). The student must: (1) state a clear thesis on whether it is ever rational to believe without evidence, (2) give one supporting reason, (3) acknowledge a genuine objection. Evaluate: Is the thesis clear and falsifiable? Is the reason actually a reason? Is the objection genuine? Specific line-level feedback. Grade A\u2013D. Under 200 words. First line: grade only. Blank line. Feedback.',
+   render:function(){return'<p class="md-prompt">Write a single precise paragraph (80\u2013120 words) that: (1) states a clear philosophical thesis, (2) gives one reason in support, (3) acknowledges one genuine objection.</p><p class="md-prompt" style="color:var(--ink3);font-style:italic;">Topic: Is it ever rational to believe something without evidence?</p><textarea class="md-textarea" id="mission-answer" placeholder="Write your paragraph here\u2026" style="min-height:160px;"></textarea><button class="md-submit" id="submit-btn" onclick="submitMission(\'m3\')">SUBMIT FOR REFEREE REVIEW</button><div class="feedback-box" id="fb-m3"></div>';}},
+  {id:'m4',tag:'Mission IV \u2014 Concept Dungeon',title:'The Gettier Labyrinth',sub:'Epistemology \u00b7 50 XP',xp:50,skillTargets:['concept','counter'],
+   systemPrompt:'You are a rigorous epistemology supervisor. The student should: (1) articulate the JTB analysis precisely, (2) explain why the Gettier case defeats it, (3) propose a response or amendment. Credit clarity and quality of proposed response. Penalise vagueness. Grade A\u2013D. Under 220 words. First line: grade only. Blank line. Feedback.',
+   render:function(){return'<p class="md-prompt">The traditional analysis holds that knowledge is <em>justified true belief</em>. In 1963, Edmund Gettier showed this is false.</p><div class="md-passage">Smith has strong evidence that Jones will get a job. He also knows Jones has ten coins in his pocket. He concludes: "The man who will get the job has ten coins in his pocket." Smith himself gets the job \u2014 and happens also to have ten coins in his pocket. Smith had a justified true belief, but did he <em>know</em>?</div><p class="md-prompt">Your task: (1) State the JTB analysis precisely. (2) Explain why this case defeats it. (3) Propose one amendment or response.</p><textarea class="md-textarea" id="mission-answer" placeholder="Write your analysis here\u2026" style="min-height:180px;"></textarea><button class="md-submit" id="submit-btn" onclick="submitMission(\'m4\')">SUBMIT ANALYSIS</button><div class="feedback-box" id="fb-m4"></div>';}},
+  {id:'m5',tag:'Mission V \u2014 Boss Fight',title:'The Trolley Tribunal',sub:'Ethics \u00b7 60 XP',xp:60,skillTargets:['write','dial'],
+   systemPrompt:'You are a hostile but fair philosophical opponent evaluating a student\'s defence of a position on trolley cases. The student must: (1) state their position clearly, (2) defend it against the standard objection, (3) show awareness of its limits. Check for consistency across the lever variant and the footbridge variant. Point to any inconsistencies or evasions. Grade A\u2013D. Under 250 words. First line: grade only. Blank line. Feedback.',
+   render:function(){return'<p class="md-prompt" style="color:var(--ink3);font-style:italic;margin-bottom:1.25rem;">Boss Fight \u2014 defend your position under sustained objection.</p><div class="md-passage">A runaway trolley is heading toward five people. You can pull a lever to divert it onto a side track where it will kill one person. Should you pull the lever?<br><br>Variant: The same trolley, but to stop it you must push a large stranger off a bridge. Should you push?</div><p class="md-prompt">State your position on both cases and defend it. If your answers differ, justify the asymmetry. Anticipate the strongest objection and respond to it.</p><textarea class="md-textarea" id="mission-answer" placeholder="Write your defence here\u2026" style="min-height:200px;"></textarea><button class="md-submit" id="submit-btn" onclick="submitMission(\'m5\')">SUBMIT DEFENCE</button><div class="feedback-box" id="fb-m5"></div>';}}
+];
+
+var GRIMOIRE=[
+  {letter:'A',name:'Argument',tag:'Logic',body:'A set of statements where some (the premises) are offered as reasons for another (the conclusion). An argument is not a dispute \u2014 it is a structured attempt to provide rational support for a claim.',unlocked:true},
+  {letter:'V',name:'Validity',tag:'Logic',body:'An argument is valid if it is impossible for the premises to be true and the conclusion false. Validity is a property of form, not content. A valid argument can have entirely false premises.',unlocked:false},
+  {letter:'S',name:'Soundness',tag:'Logic',body:'An argument is sound if it is both valid and all its premises are actually true. Sound arguments guarantee true conclusions. Most philosophical disputes concern whether premises are true, not whether the inference is valid.',unlocked:false},
+  {letter:'F',name:'Fallacy',tag:'Informal Logic',body:'An error in reasoning that renders an argument unacceptable. Informal fallacies involve errors in content or context; formal fallacies are errors of logical form.',unlocked:false},
+  {letter:'E',name:'Equivocation',tag:'Informal Fallacy',body:'Using the same word in two different senses across premises, creating the illusion of a valid inference. "Nothing is better than happiness. A sandwich is better than nothing. Therefore a sandwich is better than happiness."',unlocked:false},
+  {letter:'N',name:'Necessary / Sufficient',tag:'Conceptual Analysis',body:"Condition A is sufficient for B if A's presence guarantees B. A is necessary for B if B cannot obtain without A. Defining a concept is largely specifying necessary and jointly sufficient conditions.",unlocked:false},
+  {letter:'C',name:'Counterexample',tag:'Method',body:"A specific case that shows a universal claim to be false. Finding a single genuine counterexample defeats a proposed necessary condition. Gettier's paper consisted of two counterexamples to a two-thousand-year-old theory.",unlocked:false},
+  {letter:'J',name:'JTB Analysis',tag:'Epistemology',body:'The traditional analysis of knowledge as justified true belief. S knows that P iff: P is true, S believes P, and S is justified. Gettier refuted it in 1963 in three pages.',unlocked:false},
+  {letter:'U',name:'Utilitarianism',tag:'Ethics',body:'The view that the right action maximises aggregate welfare. It faces persistent objections from cases where maximising welfare seems to require intuitively monstrous acts.',unlocked:false},
+  {letter:'D',name:'Deontology',tag:'Ethics',body:'The view that certain actions are intrinsically right or wrong, regardless of consequences. Deontological constraints explain why we feel it is wrong to push someone onto a track even to save five.',unlocked:false}
+];
+
+var RANKS=['Initiate','Junior Analyst','Analyst','Senior Analyst','Fellow'];
+var XP_THRESHOLDS=[0,100,220,380,580,830];
+var STATE={xp:0,level:1,missionsCompleted:0,fallacies:0,perfect:0,argsAnalysed:0,skills:{logic:5,arg:5,concept:5,counter:5,write:5,dial:5},grimoireUnlocked:['A'],missionsUnlocked:['m0'],missionsDone:[],selectedMission:null,feedbackCache:{}};
+
+function getLevel(x){var l=1;for(var i=1;i<XP_THRESHOLDS.length;i++){if(x>=XP_THRESHOLDS[i])l=i+1;}return Math.min(l,RANKS.length);}
+function rankLabel(v){return v<=10?'F':v<=25?'E':v<=40?'D':v<=55?'C':v<=70?'B':v<=85?'A':'S';}
+
+function updateUI(){
+  var l=getLevel(STATE.xp);STATE.level=l;
+  var fl=XP_THRESHOLDS[Math.min(l-1,XP_THRESHOLDS.length-1)];
+  var cl=XP_THRESHOLDS[Math.min(l,XP_THRESHOLDS.length-1)];
+  var pct=cl>fl?Math.round((STATE.xp-fl)/(cl-fl)*100):100;
+  document.getElementById('xp-display').textContent=STATE.xp+' XP';
+  document.getElementById('rank-display').textContent=RANKS[l-1]+' \u00b7 Level '+l;
+  document.getElementById('xp-mini-fill').style.width=pct+'%';
+  document.getElementById('char-seal-lv').textContent=l;
+  document.getElementById('char-rank-sub').textContent=RANKS[l-1]+' \u2014 Epistemic Crisis Response';
+  document.getElementById('xp-progress-label').textContent=STATE.xp+' / '+cl+' XP';
+  document.getElementById('xp-next-label').textContent=l<RANKS.length?'Next: '+RANKS[l]:'Maximum Rank';
+  document.getElementById('xp-bar-fill').style.width=pct+'%';
+  document.getElementById('s-missions').textContent=STATE.missionsCompleted;
+  document.getElementById('s-fallacies').textContent=STATE.fallacies;
+  document.getElementById('s-perfect').textContent=STATE.perfect;
+  document.getElementById('s-args').textContent=STATE.argsAnalysed;
+  var skMap={logic:'sk-logic',arg:'sk-arg',concept:'sk-concept',counter:'sk-counter',write:'sk-write',dial:'sk-dial'};
+  Object.keys(skMap).forEach(function(k){var id=skMap[k];var v=STATE.skills[k];document.getElementById(id).style.width=v+'%';document.getElementById(id+'-r').textContent=rankLabel(v);});
+  renderMissionsList();renderGrimoire();saveState();
+}
+
+function renderMissionsList(){
+  var el=document.getElementById('missions-list');el.innerHTML='';
+  MISSIONS.forEach(function(m){
+    var unlocked=STATE.missionsUnlocked.indexOf(m.id)>=0;
+    var done=STATE.missionsDone.indexOf(m.id)>=0;
+    var sel=STATE.selectedMission===m.id;
+    var div=document.createElement('div');
+    div.className='mission-item'+(unlocked?'':' locked')+(done?' done':'')+(sel?' selected':'');
+    div.innerHTML='<div class="mission-item-tag">'+m.tag+'<span>'+m.xp+' XP</span></div><div class="mission-item-title">'+m.title+'</div><div class="mission-item-status">'+(done?'\u2713 Completed':unlocked?'\u2192 Available':'\u23c1 Locked')+'</div>';
+    if(unlocked)(function(id){div.onclick=function(){openMission(id);};})(m.id);
+    el.appendChild(div);
+  });
+}
+
+function openMission(id){
+  STATE.selectedMission=id;
+  var m=null;for(var i=0;i<MISSIONS.length;i++){if(MISSIONS[i].id===id){m=MISSIONS[i];break;}}
+  document.getElementById('md-empty').style.display='none';
+  var content=document.getElementById('md-content');
+  content.style.display='block';
+  content.innerHTML='<div class="md-tag">'+m.tag+'</div><div class="md-title">'+m.title+'</div><div class="md-sub">'+m.sub+'</div>'+m.render();
+  if(STATE.missionsDone.indexOf(id)>=0&&STATE.feedbackCache[id]){
+    var fb=document.getElementById('fb-'+id);
+    if(fb){fb.innerHTML=STATE.feedbackCache[id];fb.classList.add('show');}
+    var btn=document.getElementById('submit-btn');
+    if(btn){btn.disabled=true;btn.textContent='MISSION COMPLETE';}
+  }
+  renderMissionsList();
+}
+
+function submitMission(id){
+  var m=null;for(var i=0;i<MISSIONS.length;i++){if(MISSIONS[i].id===id){m=MISSIONS[i];break;}}
+  var ta=document.getElementById('mission-answer');
+  var answer=ta?ta.value.trim():'';
+  if(!answer||answer.length<30){alert('Please write a more complete answer before submitting.');return;}
+  var btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.textContent='SUBMITTING\u2026';
+  var fb=document.getElementById('fb-'+id);
+  fb.classList.add('show');
+  fb.innerHTML='<div class="feedback-grade">\u2026</div><div class="feedback-label">ACADEMY EVALUATION IN PROGRESS</div><div class="feedback-text">The examination board reviews your submission<span class="loading-dots"></span></div>';
+  var missionRef=m;
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:1000,system:missionRef.systemPrompt,messages:[{role:'user',content:answer}]})
+  }).then(function(resp){
+    if(!resp.ok){return resp.json().then(function(e){throw new Error(e.error&&e.error.message?e.error.message:'API error '+resp.status);});}
+    return resp.json();
+  }).then(function(data){
+    var text=data.content?data.content.map(function(c){return c.text||'';}).join(''):'No response.';
+    var lines=text.trim().split('\n');
+    var gradeMatch=lines[0].trim().match(/^[ABCD]/);
+    var grade=gradeMatch?gradeMatch[0]:'C';
+    var feedback=lines.slice(2).join('\n').trim();
+    var xpMap={A:missionRef.xp,B:Math.round(missionRef.xp*0.75),C:Math.round(missionRef.xp*0.5),D:Math.round(missionRef.xp*0.25)};
+    var earned=xpMap[grade]||Math.round(missionRef.xp*0.5);
+    var fbHTML='<div class="feedback-grade">'+grade+'</div><div class="feedback-label">ACADEMY EVALUATION</div><div class="feedback-text">'+feedback.replace(/\n/g,'<br>')+'</div><div class="feedback-xp">+ '+earned+' XP earned</div>';
+    fb.innerHTML=fbHTML;btn.textContent='MISSION COMPLETE';
+    if(STATE.missionsDone.indexOf(id)<0){
+      STATE.missionsDone.push(id);STATE.feedbackCache[id]=fbHTML;
+      STATE.xp+=earned;STATE.missionsCompleted++;STATE.argsAnalysed++;
+      if(grade==='A')STATE.perfect++;
+      if(id==='m2')STATE.fallacies+=3;if(id==='m1')STATE.fallacies+=2;
+      if(missionRef.skillTargets){missionRef.skillTargets.forEach(function(sk){var boost=grade==='A'?15:grade==='B'?10:grade==='C'?6:3;STATE.skills[sk]=Math.min(100,(STATE.skills[sk]||5)+boost);});}
+      var idx=-1;for(var i=0;i<MISSIONS.length;i++){if(MISSIONS[i].id===id){idx=i;break;}}
+      if(idx+1<MISSIONS.length){var nid=MISSIONS[idx+1].id;if(STATE.missionsUnlocked.indexOf(nid)<0)STATE.missionsUnlocked.push(nid);}
+      var gr={m0:['V'],m1:['S'],m2:['F','E'],m3:['N','C'],m4:['J'],m5:['U','D']};
+      if(gr[id])gr[id].forEach(function(g){if(STATE.grimoireUnlocked.indexOf(g)<0)STATE.grimoireUnlocked.push(g);});
+      updateUI();
+    }
+  }).catch(function(e){
+    fb.innerHTML='<div class="feedback-grade" style="font-size:20px;color:#c0392b;">Error</div><div class="feedback-label">SUBMISSION FAILED</div><div class="feedback-text">'+e.message+'<br><br><span style="font-size:12px;color:var(--ink3);">Check your API key has credits. Reload the page to re-enter your key.</span></div>';
+    btn.disabled=false;btn.textContent='RETRY SUBMISSION';
+  });
+}
+
+function renderGrimoire(){
+  var el=document.getElementById('grimoire-grid');el.innerHTML='';
+  GRIMOIRE.forEach(function(g){
+    var unlocked=STATE.grimoireUnlocked.indexOf(g.letter)>=0;
+    var div=document.createElement('div');
+    div.className='grimoire-card'+(unlocked?'':' locked');
+    div.innerHTML='<div class="grimoire-letter">'+g.letter+'</div><div class="grimoire-name">'+(unlocked?g.name:'???')+'</div><div class="grimoire-tag">'+(unlocked?g.tag:'Locked \u2014 complete missions to unlock')+'</div>'+(unlocked?'<div class="grimoire-body">'+g.body+'</div>':'');
+    if(unlocked)(function(d){d.onclick=function(){d.classList.toggle('open');};})(div);
+    el.appendChild(div);
+  });
+}
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.nav-link').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function startGame(){
+  document.getElementById('s-title').classList.remove('active');
+  document.getElementById('s-main').classList.add('active');
+  updateUI();
+}
+
+function saveState(){try{localStorage.setItem('apa_state',JSON.stringify(STATE));}catch(e){}}
+function loadState(){try{var s=localStorage.getItem('apa_state');if(s)Object.assign(STATE,JSON.parse(s));}catch(e){}}
+loadState();
+</script>
+</body>
+</html>
